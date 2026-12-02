@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "chess.h"
+#include "gc.h"
 
 static void check(char** got, const char* const expected[]){
   size_t i = 0;
@@ -11,8 +12,7 @@ static void check(char** got, const char* const expected[]){
     assert(strcmp(got[i], expected[i]) == 0);
   }
   assert(!got[i]);
-  for(i = 0; got[i]; ++i) free(got[i]);
-  free(got);
+  garbageCollector();
 
 }
 int main(void){
@@ -37,6 +37,15 @@ int main(void){
   check(copy, (const char*[]){"Xbc", "def", NULL});
   char* single[] = {"a", NULL};
   check(rotateR(single), (const char*[]){"a", NULL});
-  puts("OK: chess API");
+  void* pin = NULL;
+   char** temp = rotateR(a);
+   registerPointerToMemory(&pin, temp);
+   garbageCollector();
+   assert(strcmp(((char**)pin)[0], "da") == 0);
+   unregisterPointer(&pin);
+   garbageCollector();
+   assert(countMemoryEntries() == 0);
+   check(flipH(rotateR(a)), (const char*[]){"ad", "be", "cf", NULL});
+   puts("OK: chess API");
   return 0;
 }
