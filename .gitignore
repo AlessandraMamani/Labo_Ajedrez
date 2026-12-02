@@ -1,0 +1,10 @@
+*.o
+*.d
+/ejemplo
+/prob[0-9][0-9]
+/test_chess
+/test_gc
+/headless
+*.ppm
+*~
+*.swp
